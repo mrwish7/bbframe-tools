@@ -118,12 +118,16 @@ static void emit_framed(PidState& s, bool at_eof) {
 	unsigned int dfl = dlen * 8;
 	unsigned char h[11];
 	h[0] = 0xb8;			// sync, as in DD format
-	h[1] = 0x72;			// MATYPE-1: generic continuous (GSE), SIS, CCM
-	h[2] = 0x00;			// MATYPE-2
-	h[3] = 0; h[4] = 0;		// UPL
+	if (crc8(&u[2], 9) == u[11]) {	// bytes 2..11 of vendor header hold the real BBHeader
+		memcpy(&h[1], &u[2], 10);
+	} else {
+		h[1] = 0x72;		// fallback: generic continuous (GSE), SIS, CCM
+		h[2] = 0x00;		// MATYPE-2
+		h[3] = 0; h[4] = 0;	// UPL
+		h[7] = 0;		// SYNC
+		h[8] = 0; h[9] = 0;	// SYNCD
+	}
 	h[5] = dfl >> 8; h[6] = dfl & 0xff;	// DFL (bits)
-	h[7] = 0;			// SYNC
-	h[8] = 0; h[9] = 0;		// SYNCD
 	h[10] = crc8(&h[1], 9);
 	outbuf->write((const char*)h, 11);
 	outbuf->write((const char*)&u[FRAMED_HDR_LEN], dlen);

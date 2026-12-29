@@ -1,10 +1,17 @@
 # pts2bbf
 
-This tool allows to extract BBFrames which are encapsulated within a pseudo transport stream (pts). It will decapsulate on TS PID 0x010e (decimal 270) or 0x0118 (decimal 280, which is used as PID in Windows) according to the description from Digital Devices (see https://github.com/DigitalDevices/dddvb/blob/master/docs/bbframes ).
+This tool allows to extract BBFrames which are encapsulated within a pseudo transport stream (pts). 
+
+By default, it will decapsulate:
+
+- TS PID `0x010e` (decimal 270) or `0x0118` (decimal 280, used on Windows) according to the description from Digital Devices (see https://github.com/DigitalDevices/dddvb/blob/master/docs/bbframes)
+- TS PID `0x0200` (decimal 512) for Availink-based demodulators (e.g. TBS 5927SE), preserving the original DVB-S2 BBHeader (including MATYPE and MIS)
 
 ## Usage
 
-No arguments are required, the tool reads from STDIN and writes to STDOUT.
+    ./pts2bbf [-pid N]... [-format dd|framed] [-q]
+
+No arguments are required for default PIDs; the tool reads from STDIN and writes to STDOUT.
 
 # bbfudpdecap
 
@@ -18,10 +25,11 @@ Parameters can be a source IP address resp. port or destination IP address resp.
 
 Note: At least one argument is required.
 
+# Compatible cards
 
-# Compatible STiD135 based cards
+## Digital Devices
 
-## Digital Devices 
+### STiD135 based cards
 
 - [x] Cine S2 V7 Advanced (tested)
 - [ ] MaxSX8 (untested)
@@ -32,7 +40,13 @@ Don't forget to set `DTV_STREAM_ID to 0x80000000`, elsewise you will only receiv
 
 ## TBS
 
+### STiD135 based cards
+
 - [x] TBS 6903X (v1, v2 tested)
 - [ ] TBS 6909X (v1 and v2 both untested so far)
 
 For these TBS cards please create a file `/etc/modprobe.d/stid135.conf` (as root) and add the following content: `options stid135 bbframe=1` and reboot.
+
+### Availink AVL62x1 based cards
+
+- [x] TBS 5927SE (tested via PID 512 / `0x0200`)
